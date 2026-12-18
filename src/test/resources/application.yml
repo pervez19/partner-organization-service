@@ -1,0 +1,14 @@
+# Tests run without config-server, Eureka or a database.
+spring:
+  application:
+    name: partner-organization-services
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    enabled: false
+applications:
+  jwtConfig:
+    prefix: Bearer
+    publicKey: set-by-each-test   # tests that check tokens override it with their own key

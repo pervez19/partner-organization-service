@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: partner-organization-services
+  config:
+    # Everything else (port, database, Eureka, JWT public key) comes from config-server:
+    # configurations/partner-organization-services.yml and the shared configurations/application.yml
+    import: optional:configserver:http://localhost:8888/
