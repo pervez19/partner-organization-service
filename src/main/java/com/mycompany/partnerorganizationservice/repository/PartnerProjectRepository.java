@@ -2,12 +2,9 @@ package com.mycompany.partnerorganizationservice.repository;
 
 import com.mycompany.partnerorganizationservice.entity.PartnerProjectEntity;
 import com.mycompany.partnerorganizationservice.enums.AssignmentStatus;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,12 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PartnerProjectRepository extends JpaRepository<PartnerProjectEntity, Long>,
-        JpaSpecificationExecutor<PartnerProjectEntity> {
-
-    /** Lists load the partner and project in the same query, so showing their names costs no extra query per row. */
-    @Override
-    @EntityGraph(attributePaths = {"partner", "project"})
-    Page<PartnerProjectEntity> findAll(Specification<PartnerProjectEntity> specification, Pageable pageable);
+        PartnerProjectRepositoryCustom {
 
     @EntityGraph(attributePaths = {"partner", "project"})
     Optional<PartnerProjectEntity> findByAccountIdAndPartner_IdAndProject_IdAndStatus(

@@ -2,9 +2,7 @@ package com.mycompany.partnerorganizationservice.serviceImpl;
 
 import com.mycompany.partnerorganizationservice.dto.AssignmentDTO;
 import com.mycompany.partnerorganizationservice.dto.AssignmentRequest;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AssignmentFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AssignmentFilter;
 import com.mycompany.partnerorganizationservice.entity.PartnerEntity;
 import com.mycompany.partnerorganizationservice.entity.PartnerProjectEntity;
 import com.mycompany.partnerorganizationservice.entity.ProjectEntity;
@@ -24,7 +22,6 @@ import com.mycompany.partnerorganizationservice.service.AuditLogService;
 import com.mycompany.partnerorganizationservice.service.PartnerProjectService;
 import com.mycompany.partnerorganizationservice.service.PartnerService;
 import com.mycompany.partnerorganizationservice.service.ProjectService;
-import com.mycompany.partnerorganizationservice.specification.AssignmentSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Set;
+import com.mycompany.partnerorganizationservice.dto.PagedResult;
+import com.mycompany.partnerorganizationservice.mapper.ListResultBuilder;
 
 @Slf4j
 @Service
@@ -72,7 +71,7 @@ public class PartnerProjectServiceImpl implements PartnerProjectService {
         assignment.setStatus(AssignmentStatus.ACTIVE);
         copyRequest(request, assignment);
 
-        AssignmentDTO created = AssignmentMapper.toDto(partnerProjectRepository.save(assignment));
+        AssignmentDTO created = AssignmentMapper.entityToDto().map(partnerProjectRepository.save(assignment));
         auditLogService.record(user, AuditEntityType.PARTNER_PROJECT, created.getId(), AuditAction.ASSIGN, null, created);
         log.info("Partner {} assigned to project {} in account {}", partnerId, projectId, user.getAccountId());
         return created;
@@ -83,10 +82,10 @@ public class PartnerProjectServiceImpl implements PartnerProjectService {
     public AssignmentDTO update(CurrentUser user, AssignmentRequest request) {
         PartnerProjectEntity assignment =
                 getActiveAssignment(user.getAccountId(), request.getPartnerId(), request.getProjectId());
-        AssignmentDTO before = AssignmentMapper.toDto(assignment);
+        AssignmentDTO before = AssignmentMapper.entityToDto().map(assignment);
 
         copyRequest(request, assignment);
-        AssignmentDTO after = AssignmentMapper.toDto(partnerProjectRepository.saveAndFlush(assignment));
+        AssignmentDTO after = AssignmentMapper.entityToDto().map(partnerProjectRepository.saveAndFlush(assignment));
 
         auditLogService.record(user, AuditEntityType.PARTNER_PROJECT, assignment.getId(), AuditAction.UPDATE, before, after);
         log.info("Assignment {} updated in account {}", assignment.getId(), user.getAccountId());
@@ -97,10 +96,10 @@ public class PartnerProjectServiceImpl implements PartnerProjectService {
     @Transactional
     public void remove(CurrentUser user, Long partnerId, Long projectId) {
         PartnerProjectEntity assignment = getActiveAssignment(user.getAccountId(), partnerId, projectId);
-        AssignmentDTO before = AssignmentMapper.toDto(assignment);
+        AssignmentDTO before = AssignmentMapper.entityToDto().map(assignment);
 
         assignment.setStatus(AssignmentStatus.REMOVED);
-        AssignmentDTO after = AssignmentMapper.toDto(partnerProjectRepository.saveAndFlush(assignment));
+        AssignmentDTO after = AssignmentMapper.entityToDto().map(partnerProjectRepository.saveAndFlush(assignment));
 
         auditLogService.record(user, AuditEntityType.PARTNER_PROJECT, assignment.getId(), AuditAction.UNASSIGN, before, after);
         log.info("Partner {} removed from project {} in account {}", partnerId, projectId, user.getAccountId());
@@ -108,31 +107,36 @@ public class PartnerProjectServiceImpl implements PartnerProjectService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<AssignmentDTO> findAll(String accountId, AssignmentFilter filter, PageQuery pageQuery) {
-        return PageResponse.of(
-                partnerProjectRepository.findAll(AssignmentSpecification.build(accountId, filter),
-                        pageQuery.toPageable(SORT_FIELDS, "createdAt")),
-                AssignmentMapper::toDto);
+    @SuppressWarnings("unchecked")
+    public <T> T findAll(String accountId, AssignmentFilter filter) {
+        if (filter.pagedResult()) {
+            return (T) PagedResult.of(partnerProjectRepository.search(accountId, filter,
+                    filter.toPageable(SORT_FIELDS, "createdAt")),
+                    AssignmentMapper.entityToDto());
+        }
+        return (T) ListResultBuilder.build(partnerProjectRepository.search(accountId, filter,
+                filter.toSort(SORT_FIELDS, "createdAt")),
+                AssignmentMapper.entityToDto());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<AssignmentDTO> findProjectsOfPartner(String accountId, Long partnerId,
-                                                             AssignmentFilter filter, PageQuery pageQuery) {
+    public <T> T findProjectsOfPartner(String accountId, Long partnerId,
+                                                             AssignmentFilter filter) {
         partnerService.getPartnerInAccount(accountId, partnerId); // 404 for unknown / other account's partner
         filter.setPartnerId(partnerId);
         filter.setStatus(AssignmentStatus.ACTIVE);
-        return findAll(accountId, filter, pageQuery);
+        return findAll(accountId, filter);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<AssignmentDTO> findPartnersOfProject(String accountId, Long projectId,
-                                                             AssignmentFilter filter, PageQuery pageQuery) {
+    public <T> T findPartnersOfProject(String accountId, Long projectId,
+                                                             AssignmentFilter filter) {
         projectService.getProjectInAccount(accountId, projectId); // 404 for unknown / other account's project
         filter.setProjectId(projectId);
         filter.setStatus(AssignmentStatus.ACTIVE);
-        return findAll(accountId, filter, pageQuery);
+        return findAll(accountId, filter);
     }
 
     private PartnerProjectEntity getActiveAssignment(String accountId, Long partnerId, Long projectId) {

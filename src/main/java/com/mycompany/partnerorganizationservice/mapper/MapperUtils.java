@@ -1,10 +1,13 @@
 package com.mycompany.partnerorganizationservice.mapper;
 
+import lombok.experimental.UtilityClass;
 
-public final class MapperUtils {
+
+@UtilityClass
+public class MapperUtils {
 
     /** Trims text; an empty value becomes null, so the database never holds "   ". */
-    public static String clean(String value) {
+    public String clean(String value) {
         if (value == null) {
             return null;
         }

@@ -1,8 +1,6 @@
 package com.mycompany.partnerorganizationservice.serviceImpl;
 
-import com.mycompany.partnerorganizationservice.dto.ListFilters.PartnerFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.PartnerFilter;
 import com.mycompany.partnerorganizationservice.dto.PartnerDTO;
 import com.mycompany.partnerorganizationservice.dto.PartnerRequest;
 import com.mycompany.partnerorganizationservice.entity.PartnerEntity;
@@ -18,13 +16,14 @@ import com.mycompany.partnerorganizationservice.repository.PartnerRepository;
 import com.mycompany.partnerorganizationservice.security.CurrentUser;
 import com.mycompany.partnerorganizationservice.service.AuditLogService;
 import com.mycompany.partnerorganizationservice.service.PartnerService;
-import com.mycompany.partnerorganizationservice.specification.PartnerSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
+import com.mycompany.partnerorganizationservice.dto.PagedResult;
+import com.mycompany.partnerorganizationservice.mapper.ListResultBuilder;
 
 @Slf4j
 @Service
@@ -49,7 +48,7 @@ public class PartnerServiceImpl implements PartnerService {
         PartnerMapper.copyToEntity(request, partner);
         partner.setAccountId(user.getAccountId()); // always from the token, never from the request
 
-        PartnerDTO created = PartnerMapper.toDto(partnerRepository.save(partner));
+        PartnerDTO created = PartnerMapper.entityToDto().map(partnerRepository.save(partner));
         auditLogService.record(user, AuditEntityType.PARTNER, created.getId(), AuditAction.CREATE, null, created);
         log.info("Partner {} created in account {}", created.getId(), user.getAccountId());
         return created;
@@ -67,10 +66,10 @@ public class PartnerServiceImpl implements PartnerService {
             throw new DuplicateException("Organization code '" + code + "' is already used by another partner");
         }
 
-        PartnerDTO before = PartnerMapper.toDto(partner);
+        PartnerDTO before = PartnerMapper.entityToDto().map(partner);
         PartnerMapper.copyToEntity(request, partner);
         // flush now so the answer already has the new version and updatedAt
-        PartnerDTO after = PartnerMapper.toDto(partnerRepository.saveAndFlush(partner));
+        PartnerDTO after = PartnerMapper.entityToDto().map(partnerRepository.saveAndFlush(partner));
 
         auditLogService.record(user, AuditEntityType.PARTNER, id, AuditAction.UPDATE, before, after);
         log.info("Partner {} updated in account {}", id, user.getAccountId());
@@ -80,23 +79,28 @@ public class PartnerServiceImpl implements PartnerService {
     @Override
     @Transactional(readOnly = true)
     public PartnerDTO findById(String accountId, Long id) {
-        return PartnerMapper.toDto(getPartnerInAccount(accountId, id));
+        return PartnerMapper.entityToDto().map(getPartnerInAccount(accountId, id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<PartnerDTO> findAll(String accountId, PartnerFilter filter, PageQuery pageQuery) {
-        return PageResponse.of(
-                partnerRepository.findAll(PartnerSpecification.build(accountId, filter),
-                        pageQuery.toPageable(SORT_FIELDS, "createdAt")),
-                PartnerMapper::toDto);
+    @SuppressWarnings("unchecked")
+    public <T> T findAll(String accountId, PartnerFilter filter) {
+        if (filter.pagedResult()) {
+            return (T) PagedResult.of(partnerRepository.search(accountId, filter,
+                    filter.toPageable(SORT_FIELDS, "createdAt")),
+                    PartnerMapper.entityToDto());
+        }
+        return (T) ListResultBuilder.build(partnerRepository.search(accountId, filter,
+                filter.toSort(SORT_FIELDS, "createdAt")),
+                PartnerMapper.entityToDto());
     }
 
     @Override
     @Transactional
     public void delete(CurrentUser user, Long id) {
         PartnerEntity partner = getPartnerInAccount(user.getAccountId(), id);
-        PartnerDTO before = PartnerMapper.toDto(partner);
+        PartnerDTO before = PartnerMapper.entityToDto().map(partner);
 
         partner.markDeleted(user.getEmail());
         partnerRepository.save(partner);

@@ -2,9 +2,7 @@ package com.mycompany.partnerorganizationservice.service;
 
 import com.mycompany.partnerorganizationservice.dto.AssignmentDTO;
 import com.mycompany.partnerorganizationservice.dto.AssignmentRequest;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AssignmentFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AssignmentFilter;
 import com.mycompany.partnerorganizationservice.security.CurrentUser;
 
 public interface PartnerProjectService {
@@ -18,11 +16,11 @@ public interface PartnerProjectService {
     /** Sets the active assignment to REMOVED (kept as history). */
     void remove(CurrentUser user, Long partnerId, Long projectId);
 
-    PageResponse<AssignmentDTO> findAll(String accountId, AssignmentFilter filter, PageQuery pageQuery);
+    <T> T findAll(String accountId, AssignmentFilter filter);
 
     /** Active assignments of one partner (its projects). */
-    PageResponse<AssignmentDTO> findProjectsOfPartner(String accountId, Long partnerId, AssignmentFilter filter, PageQuery pageQuery);
+    <T> T findProjectsOfPartner(String accountId, Long partnerId, AssignmentFilter filter);
 
     /** Active assignments of one project (its partners). */
-    PageResponse<AssignmentDTO> findPartnersOfProject(String accountId, Long projectId, AssignmentFilter filter, PageQuery pageQuery);
+    <T> T findPartnersOfProject(String accountId, Long projectId, AssignmentFilter filter);
 }

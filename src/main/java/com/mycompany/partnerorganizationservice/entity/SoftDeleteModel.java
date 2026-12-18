@@ -13,7 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @MappedSuperclass
-public abstract class SoftDeleteModel extends AuditModel {
+public abstract class SoftDeleteModel extends AuditModel<String> {
 
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;

@@ -1,9 +1,7 @@
 package com.mycompany.partnerorganizationservice.service;
 
 import com.mycompany.partnerorganizationservice.dto.AuditLogDTO;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AuditLogFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AuditLogFilter;
 import com.mycompany.partnerorganizationservice.enums.AuditAction;
 import com.mycompany.partnerorganizationservice.enums.AuditEntityType;
 import com.mycompany.partnerorganizationservice.security.CurrentUser;
@@ -18,5 +16,5 @@ public interface AuditLogService {
      */
     void record(CurrentUser user, AuditEntityType entityType, Long entityId, AuditAction action, Object before, Object after);
 
-    PageResponse<AuditLogDTO> findAll(String accountId, AuditLogFilter filter, PageQuery pageQuery);
+    <T> T findAll(String accountId, AuditLogFilter filter);
 }

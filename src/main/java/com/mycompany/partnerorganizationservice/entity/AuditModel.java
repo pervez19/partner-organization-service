@@ -1,9 +1,7 @@
 package com.mycompany.partnerorganizationservice.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.EntityListeners;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedBy;
@@ -12,39 +10,39 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+
+import java.io.Serializable;
 import java.util.UUID;
 
-/**
- * Columns every business table has. Same idea as authentication-services' AuditModel, but the "by" columns hold the
- * user's email. Spring Data fills them automatically on insert and update (see AuditingConfig).
- */
 @Getter
 @Setter
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
-public abstract class AuditModel {
+@JsonIgnoreProperties(value = {"createdAt", "updatedAt", "createdBy", "updatedBy"}, allowGetters = true, ignoreUnknown = true)
+public abstract class AuditModel<U> implements Serializable {
+	private static final long serialVersionUID = -6627873277532339968L;
 
-    @Column(name = "uuid", nullable = false, updatable = false)
-    private String uuid;
+	@Column(name = "uuid", updatable = false)
+	private String uuid;
 
-    @CreatedBy
-    @Column(name = "created_by", updatable = false)
-    private String createdBy;
+	@CreatedBy
+	@Column(name = "created_by", updatable = false)
+	private U createdBy;
 
-    @CreatedDate
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Long createdAt;
+	@Column(name = "created_at", nullable = false, updatable = false)
+	@CreatedDate
+	private Long createdAt;
 
-    @LastModifiedBy
-    @Column(name = "updated_by")
-    private String updatedBy;
+	@LastModifiedBy
+	@Column(name = "updated_by")
+	private U updatedBy;
 
-    @LastModifiedDate
-    @Column(name = "updated_at", nullable = false)
-    private Long updatedAt;
+	@Column(name = "updated_at",nullable = false)
+	@LastModifiedDate
+	private Long updatedAt;
 
-    @PrePersist
-    protected void onCreateUuid() {
-        setUuid(UUID.randomUUID().toString().replace("-", ""));
-    }
+	@PrePersist
+	protected void onCreateUuid() {
+		setUuid(UUID.randomUUID().toString().replace("-",""));
+	}
 }

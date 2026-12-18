@@ -3,7 +3,6 @@ package com.mycompany.partnerorganizationservice.repository;
 import com.mycompany.partnerorganizationservice.entity.ProjectEntity;
 import com.mycompany.partnerorganizationservice.enums.ProjectStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -11,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 // Every method takes the account id: a project of another account is simply "not found".
-public interface ProjectRepository extends JpaRepository<ProjectEntity, Long>, JpaSpecificationExecutor<ProjectEntity> {
+public interface ProjectRepository extends JpaRepository<ProjectEntity, Long>, ProjectRepositoryCustom {
 
     Optional<ProjectEntity> findByIdAndAccountIdAndIsDeletedFalse(Long id, String accountId);
 

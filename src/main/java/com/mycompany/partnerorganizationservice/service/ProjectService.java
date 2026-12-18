@@ -1,8 +1,6 @@
 package com.mycompany.partnerorganizationservice.service;
 
-import com.mycompany.partnerorganizationservice.dto.ListFilters.ProjectFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.ProjectFilter;
 import com.mycompany.partnerorganizationservice.dto.ProjectDTO;
 import com.mycompany.partnerorganizationservice.dto.ProjectRequest;
 import com.mycompany.partnerorganizationservice.entity.ProjectEntity;
@@ -16,7 +14,7 @@ public interface ProjectService {
 
     ProjectDTO findById(String accountId, Long id);
 
-    PageResponse<ProjectDTO> findAll(String accountId, ProjectFilter filter, PageQuery pageQuery);
+    <T> T findAll(String accountId, ProjectFilter filter);
 
     /** Soft delete; the project's active partner assignments are removed too. */
     void delete(CurrentUser user, Long id);

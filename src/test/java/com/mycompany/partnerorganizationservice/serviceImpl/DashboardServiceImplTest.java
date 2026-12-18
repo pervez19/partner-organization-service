@@ -1,7 +1,7 @@
 package com.mycompany.partnerorganizationservice.serviceImpl;
 
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.LabelCount;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.Overview;
+import com.mycompany.partnerorganizationservice.dto.LabelCountDTO;
+import com.mycompany.partnerorganizationservice.dto.OverviewDTO;
 import com.mycompany.partnerorganizationservice.enums.PartnerStatus;
 import com.mycompany.partnerorganizationservice.enums.ProjectStatus;
 import com.mycompany.partnerorganizationservice.repository.PartnerProjectRepository;
@@ -27,26 +27,26 @@ class DashboardServiceImplTest {
         when(partners.countByStatus("ACC-1")).thenReturn(List.of(partnerCount(PartnerStatus.ACTIVE, 7), partnerCount(PartnerStatus.INACTIVE, 2)));
         when(projects.countByStatus("ACC-1")).thenReturn(List.of(projectCount(ProjectStatus.ONGOING, 4), projectCount(ProjectStatus.COMPLETED, 1)));
 
-        Overview overview = service.overview("ACC-1");
+        OverviewDTO overview = service.overview("ACC-1");
 
-        assertThat(overview.totalPartners()).isEqualTo(9);
-        assertThat(overview.activePartners()).isEqualTo(7);
-        assertThat(overview.suspendedPartners()).isZero();
-        assertThat(overview.totalProjects()).isEqualTo(5);
-        assertThat(overview.ongoingProjects()).isEqualTo(4);
-        assertThat(overview.plannedProjects()).isZero();
+        assertThat(overview.getTotalPartners()).isEqualTo(9);
+        assertThat(overview.getActivePartners()).isEqualTo(7);
+        assertThat(overview.getSuspendedPartners()).isZero();
+        assertThat(overview.getTotalProjects()).isEqualTo(5);
+        assertThat(overview.getOngoingProjects()).isEqualTo(4);
+        assertThat(overview.getPlannedProjects()).isZero();
     }
 
     @Test
     void projectStatisticsListEveryStatusInOrder() {
         when(projects.countByStatus("ACC-1")).thenReturn(List.of(projectCount(ProjectStatus.CANCELLED, 3)));
 
-        List<LabelCount> byStatus = service.projectStatistics("ACC-1").byStatus();
+        List<LabelCountDTO> byStatus = service.projectStatistics("ACC-1").getByStatus();
 
-        assertThat(byStatus).extracting(LabelCount::label)
+        assertThat(byStatus).extracting(LabelCountDTO::getLabel)
                 .containsExactly("PLANNED", "ONGOING", "COMPLETED", "ON_HOLD", "CANCELLED");
-        assertThat(byStatus.get(4).count()).isEqualTo(3);
-        assertThat(byStatus.get(0).count()).isZero();
+        assertThat(byStatus.get(4).getCount()).isEqualTo(3);
+        assertThat(byStatus.get(0).getCount()).isZero();
     }
 
     private static PartnerRepository.StatusCount partnerCount(PartnerStatus status, long total) {

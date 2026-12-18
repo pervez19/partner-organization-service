@@ -1,6 +1,6 @@
-package com.mycompany.partnerorganizationservice.dto;
+package com.mycompany.partnerorganizationservice.filter;
 
-import com.mycompany.partnerorganizationservice.specification.SearchUtils;
+import com.mycompany.partnerorganizationservice.repository.SearchUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -9,13 +9,13 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class PageQueryTest {
+class PaginationTest {
 
     private static final Set<String> ALLOWED = Set.of("organizationName", "createdAt");
 
     @Test
     void sortsOnAnAllowedFieldInTheRequestedDirection() {
-        PageQuery query = new PageQuery();
+        Pagination query = new Pagination();
         query.setSortBy("organizationName");
         query.setSortDirection("asc");
 
@@ -27,7 +27,7 @@ class PageQueryTest {
 
     @Test
     void unknownSortFieldFallsBackToTheDefault() {
-        PageQuery query = new PageQuery();
+        Pagination query = new Pagination();
         query.setSortBy("accountId"); // not allowed: must not be sortable
 
         Pageable pageable = query.toPageable(ALLOWED, "createdAt");
@@ -38,9 +38,9 @@ class PageQueryTest {
 
     @Test
     void pageSizeIsKeptBetween1And100() {
-        PageQuery query = new PageQuery();
-        query.setSize(5000);
-        query.setPage(-3);
+        Pagination query = new Pagination();
+        query.setPageSize(5000);
+        query.setPageNo(-3);
 
         Pageable pageable = query.toPageable(ALLOWED, "createdAt");
 

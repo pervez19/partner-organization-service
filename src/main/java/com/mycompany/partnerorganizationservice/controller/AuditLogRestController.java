@@ -1,9 +1,7 @@
 package com.mycompany.partnerorganizationservice.controller;
 
 import com.mycompany.partnerorganizationservice.dto.AuditLogDTO;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AuditLogFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AuditLogFilter;
 import com.mycompany.partnerorganizationservice.dto.Response;
 import com.mycompany.partnerorganizationservice.helper.AuthorizationConstants;
 import com.mycompany.partnerorganizationservice.service.AuditLogService;
@@ -27,7 +25,7 @@ public class AuditLogRestController {
 
     @PreAuthorize("hasAnyAuthority(" + AuthorizationConstants.READ_AUDIT_LOGS + ")")
     @GetMapping("/account/{accountId}")
-    public Response<PageResponse<AuditLogDTO>> findAll(@PathVariable String accountId, AuditLogFilter filter, PageQuery pageQuery) {
-        return Response.success("Audit logs loaded", auditLogService.findAll(accountId, filter, pageQuery));
+    public Response<Object> findAll(@PathVariable String accountId, AuditLogFilter filter) {
+        return Response.success("Audit logs loaded", auditLogService.findAll(accountId, filter));
     }
 }

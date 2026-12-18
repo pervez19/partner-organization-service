@@ -3,7 +3,6 @@ package com.mycompany.partnerorganizationservice.repository;
 import com.mycompany.partnerorganizationservice.entity.PartnerEntity;
 import com.mycompany.partnerorganizationservice.enums.PartnerStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -11,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 // Every method takes the account id: a partner of another account is simply "not found".
-public interface PartnerRepository extends JpaRepository<PartnerEntity, Long>, JpaSpecificationExecutor<PartnerEntity> {
+public interface PartnerRepository extends JpaRepository<PartnerEntity, Long>, PartnerRepositoryCustom {
 
     Optional<PartnerEntity> findByIdAndAccountIdAndIsDeletedFalse(Long id, String accountId);
 

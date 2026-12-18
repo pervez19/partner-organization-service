@@ -3,11 +3,13 @@ package com.mycompany.partnerorganizationservice.dto;
 import com.mycompany.partnerorganizationservice.enums.AssignmentStatus;
 import com.mycompany.partnerorganizationservice.enums.RelationshipType;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
 
 /** A partner-project assignment, with the names and codes the lists need (no second request per row). */
 @Data
+@Accessors(chain = true)
 public class AssignmentDTO {
     private Long id;
     private Long partnerId;

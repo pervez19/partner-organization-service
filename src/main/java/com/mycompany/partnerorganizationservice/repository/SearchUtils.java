@@ -1,12 +1,9 @@
-package com.mycompany.partnerorganizationservice.specification;
-
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Expression;
-import jakarta.persistence.criteria.Predicate;
+package com.mycompany.partnerorganizationservice.repository;
 
 public final class SearchUtils {
 
-    private static final char ESCAPE = '\\';
+    /** JPQL for a case-insensitive "contains": lower(column) like :search escape '\' */
+    static final String LIKE = " like :search escape '\\'";
 
     /**
      * "acme" -> "%acme%" for a case-insensitive "contains" search. Returns null for an empty search (= no filter).
@@ -21,10 +18,5 @@ public final class SearchUtils {
                 .replace("%", "\\%")
                 .replace("_", "\\_");
         return "%" + escaped + "%";
-    }
-
-    /** lower(column) LIKE pattern */
-    public static Predicate contains(CriteriaBuilder cb, Expression<String> column, String pattern) {
-        return cb.like(cb.lower(column), pattern, ESCAPE);
     }
 }

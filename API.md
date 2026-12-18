@@ -24,11 +24,13 @@ Success (same as authentication-services):
 { "status": "success", "message": "Partner saved", "data": { ... } }
 ```
 
-Paged lists put this in `data`:
+List endpoints take `?isPagedResult=true&pageNo=0&pageSize=10&sortBy=&sortDirection=DESC`. With `isPagedResult=true` (default) `data` is:
 
 ```json
-{ "content": [], "page": 0, "size": 10, "totalElements": 100, "totalPages": 10, "first": true, "last": false }
+{ "content": [], "currentPage": 0, "pageSize": 10, "totalPage": 10, "totalRecord": 100 }
 ```
+
+With `isPagedResult=false`, `data` is the whole filtered, sorted list (a JSON array).
 
 Error:
 
@@ -51,8 +53,9 @@ Error:
 
 | Param | Example | Notes |
 |---|---|---|
-| `page` | `0` | 0-based, default 0 |
-| `size` | `10` | default 10, max 100 |
+| `isPagedResult` | `true` | `false` returns the whole list, no paging |
+| `pageNo` | `0` | 0-based, default 0 |
+| `pageSize` | `10` | default 10, max 100 |
 | `search` | `acme` | case-insensitive "contains" over the searchable fields |
 | `sortBy` | `createdAt` | only the fields listed per endpoint; anything else -> default |
 | `sortDirection` | `DESC` | `ASC` or `DESC`, default `DESC` |

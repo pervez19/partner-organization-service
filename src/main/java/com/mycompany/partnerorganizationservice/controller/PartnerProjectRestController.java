@@ -2,9 +2,7 @@ package com.mycompany.partnerorganizationservice.controller;
 
 import com.mycompany.partnerorganizationservice.dto.AssignmentDTO;
 import com.mycompany.partnerorganizationservice.dto.AssignmentRequest;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AssignmentFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AssignmentFilter;
 import com.mycompany.partnerorganizationservice.dto.Response;
 import com.mycompany.partnerorganizationservice.helper.AuthorizationConstants;
 import com.mycompany.partnerorganizationservice.security.CurrentUser;
@@ -60,8 +58,8 @@ public class PartnerProjectRestController {
 
     @PreAuthorize("hasAnyAuthority(" + AuthorizationConstants.READ_PARTNER_PROJECTS + ")")
     @GetMapping("/account/{accountId}")
-    public Response<PageResponse<AssignmentDTO>> findAll(@PathVariable String accountId,
-                                                         AssignmentFilter filter, PageQuery pageQuery) {
-        return Response.success("Assignments loaded", partnerProjectService.findAll(accountId, filter, pageQuery));
+    public Response<Object> findAll(@PathVariable String accountId,
+                                                         AssignmentFilter filter) {
+        return Response.success("Assignments loaded", partnerProjectService.findAll(accountId, filter));
     }
 }

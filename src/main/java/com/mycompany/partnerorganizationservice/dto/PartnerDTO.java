@@ -3,9 +3,11 @@ package com.mycompany.partnerorganizationservice.dto;
 import com.mycompany.partnerorganizationservice.enums.OrganizationType;
 import com.mycompany.partnerorganizationservice.enums.PartnerStatus;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /** A partner as sent to the client. */
 @Data
+@Accessors(chain = true)
 public class PartnerDTO {
     private Long id;
     private String organizationName;

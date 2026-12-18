@@ -1,10 +1,10 @@
 package com.mycompany.partnerorganizationservice.serviceImpl;
 
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.LabelCount;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.Overview;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.PartnerCount;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.ProjectStatistics;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.Recent;
+import com.mycompany.partnerorganizationservice.dto.LabelCountDTO;
+import com.mycompany.partnerorganizationservice.dto.OverviewDTO;
+import com.mycompany.partnerorganizationservice.dto.PartnerCountDTO;
+import com.mycompany.partnerorganizationservice.dto.ProjectStatisticsDTO;
+import com.mycompany.partnerorganizationservice.dto.RecentDTO;
 import com.mycompany.partnerorganizationservice.enums.AssignmentStatus;
 import com.mycompany.partnerorganizationservice.enums.PartnerStatus;
 import com.mycompany.partnerorganizationservice.enums.ProjectStatus;
@@ -36,11 +36,11 @@ public class DashboardServiceImpl implements DashboardService {
     private final PartnerProjectRepository partnerProjectRepository;
 
     @Override
-    public Overview overview(String accountId) {
+    public OverviewDTO overview(String accountId) {
         Map<PartnerStatus, Long> partners = partnerCountsByStatus(accountId);
         Map<ProjectStatus, Long> projects = projectCountsByStatus(accountId);
 
-        return new Overview(
+        return new OverviewDTO(
                 sum(partners),
                 partners.get(PartnerStatus.ACTIVE),
                 partners.get(PartnerStatus.INACTIVE),
@@ -54,28 +54,28 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     @Override
-    public ProjectStatistics projectStatistics(String accountId) {
+    public ProjectStatisticsDTO projectStatistics(String accountId) {
         Map<ProjectStatus, Long> projects = projectCountsByStatus(accountId);
-        List<LabelCount> byStatus = Arrays.stream(ProjectStatus.values())
-                .map(status -> new LabelCount(status.name(), projects.get(status)))
+        List<LabelCountDTO> byStatus = Arrays.stream(ProjectStatus.values())
+                .map(status -> new LabelCountDTO(status.name(), projects.get(status)))
                 .toList();
 
-        List<PartnerCount> byPartner = partnerProjectRepository
+        List<PartnerCountDTO> byPartner = partnerProjectRepository
                 .countProjectsPerPartner(accountId, AssignmentStatus.ACTIVE, PageRequest.of(0, TOP_PARTNERS))
                 .stream()
-                .map(row -> new PartnerCount(row.getPartnerId(), row.getPartnerName(), row.getTotal()))
+                .map(row -> new PartnerCountDTO(row.getPartnerId(), row.getPartnerName(), row.getTotal()))
                 .toList();
 
-        return new ProjectStatistics(byStatus, byPartner);
+        return new ProjectStatisticsDTO(byStatus, byPartner);
     }
 
     @Override
-    public Recent recent(String accountId) {
-        return new Recent(
+    public RecentDTO recent(String accountId) {
+        return new RecentDTO(
                 partnerRepository.findTop5ByAccountIdAndIsDeletedFalseOrderByCreatedAtDesc(accountId)
-                        .stream().map(PartnerMapper::toDto).toList(),
+                        .stream().map(PartnerMapper.entityToDto()::map).toList(),
                 projectRepository.findTop5ByAccountIdAndIsDeletedFalseOrderByCreatedAtDesc(accountId)
-                        .stream().map(ProjectMapper::toDto).toList());
+                        .stream().map(ProjectMapper.entityToDto()::map).toList());
     }
 
     /** Every status is present in the map; statuses without rows count 0. */

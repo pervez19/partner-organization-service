@@ -1,7 +1,6 @@
 package com.mycompany.partnerorganizationservice.serviceImpl;
 
-import com.mycompany.partnerorganizationservice.dto.ListFilters.ProjectFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
+import com.mycompany.partnerorganizationservice.filter.ProjectFilter;
 import com.mycompany.partnerorganizationservice.entity.ProjectEntity;
 import com.mycompany.partnerorganizationservice.enums.AuditAction;
 import com.mycompany.partnerorganizationservice.enums.AuditEntityType;
@@ -86,7 +85,7 @@ class ProjectServiceImplTest {
         filter.setStartDateFrom(DEC_31);
         filter.setStartDateTo(JAN_1);
 
-        assertThatThrownBy(() -> service.findAll("ACC-1", filter, new PageQuery())).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> service.findAll("ACC-1", filter)).isInstanceOf(BadRequestException.class);
     }
 
     @Test

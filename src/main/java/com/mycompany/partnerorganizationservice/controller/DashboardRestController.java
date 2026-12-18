@@ -1,8 +1,8 @@
 package com.mycompany.partnerorganizationservice.controller;
 
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.Overview;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.ProjectStatistics;
-import com.mycompany.partnerorganizationservice.dto.DashboardDTOs.Recent;
+import com.mycompany.partnerorganizationservice.dto.OverviewDTO;
+import com.mycompany.partnerorganizationservice.dto.ProjectStatisticsDTO;
+import com.mycompany.partnerorganizationservice.dto.RecentDTO;
 import com.mycompany.partnerorganizationservice.dto.Response;
 import com.mycompany.partnerorganizationservice.helper.AuthorizationConstants;
 import com.mycompany.partnerorganizationservice.service.DashboardService;
@@ -26,17 +26,17 @@ public class DashboardRestController {
     private final DashboardService dashboardService;
 
     @GetMapping("/overview")
-    public Response<Overview> overview(@PathVariable String accountId) {
+    public Response<OverviewDTO> overview(@PathVariable String accountId) {
         return Response.success("Overview loaded", dashboardService.overview(accountId));
     }
 
     @GetMapping("/project-statistics")
-    public Response<ProjectStatistics> projectStatistics(@PathVariable String accountId) {
+    public Response<ProjectStatisticsDTO> projectStatistics(@PathVariable String accountId) {
         return Response.success("Project statistics loaded", dashboardService.projectStatistics(accountId));
     }
 
     @GetMapping("/recent")
-    public Response<Recent> recent(@PathVariable String accountId) {
+    public Response<RecentDTO> recent(@PathVariable String accountId) {
         return Response.success("Recent items loaded", dashboardService.recent(accountId));
     }
 }

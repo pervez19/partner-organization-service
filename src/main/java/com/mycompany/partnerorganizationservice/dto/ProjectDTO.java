@@ -2,12 +2,14 @@ package com.mycompany.partnerorganizationservice.dto;
 
 import com.mycompany.partnerorganizationservice.enums.ProjectStatus;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** A project as sent to the client. */
 @Data
+@Accessors(chain = true)
 public class ProjectDTO {
     private Long id;
     private String projectName;

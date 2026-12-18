@@ -1,8 +1,6 @@
 package com.mycompany.partnerorganizationservice.controller;
 
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.PartnerFilter;
+import com.mycompany.partnerorganizationservice.filter.PartnerFilter;
 import com.mycompany.partnerorganizationservice.exception.DataNotFoundException;
 import com.mycompany.partnerorganizationservice.security.AccountIdInterceptor;
 import com.mycompany.partnerorganizationservice.security.CurrentUser;
@@ -28,6 +26,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.mycompany.partnerorganizationservice.dto.PagedResult;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -121,14 +120,14 @@ class PartnerRestControllerSecurityTest {
 
     @Test
     void ownAccountInTheUrlIsAllowed() throws Exception {
-        when(partnerService.findAll(eq("ACC-1"), any(PartnerFilter.class), any(PageQuery.class)))
-                .thenReturn(new PageResponse<>(List.of(), 0, 10, 0, 0, true, true));
+        when(partnerService.findAll(eq("ACC-1"), any(PartnerFilter.class)))
+                .thenReturn(new PagedResult<>().setTotalRecord(0L));
 
-        mvc.perform(get("/api/v1/partners/account/ACC-1?page=0&size=10")
+        mvc.perform(get("/api/v1/partners/account/ACC-1?pageNo=0&pageSize=10")
                         .header("Authorization", "Bearer " + userToken("read-partners")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"))
-                .andExpect(jsonPath("$.data.totalElements").value(0));
+                .andExpect(jsonPath("$.data.totalRecord").value(0));
     }
 
     @Test
@@ -139,7 +138,7 @@ class PartnerRestControllerSecurityTest {
         mvc.perform(delete("/api/v1/partners/account/ACC-2/1").header("Authorization", "Bearer " + superAdminToken()))
                 .andExpect(status().isForbidden());
 
-        verify(partnerService, never()).findAll(any(), any(), any());
+        verify(partnerService, never()).findAll(any(), any());
         verify(partnerService, never()).delete(any(), any());
     }
 

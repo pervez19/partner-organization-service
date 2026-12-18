@@ -3,22 +3,22 @@ package com.mycompany.partnerorganizationservice.serviceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mycompany.partnerorganizationservice.dto.AuditLogDTO;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AuditLogFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AuditLogFilter;
 import com.mycompany.partnerorganizationservice.entity.AuditLogEntity;
 import com.mycompany.partnerorganizationservice.enums.AuditAction;
 import com.mycompany.partnerorganizationservice.enums.AuditEntityType;
+import com.mycompany.partnerorganizationservice.mapper.AuditLogMapper;
 import com.mycompany.partnerorganizationservice.repository.AuditLogRepository;
 import com.mycompany.partnerorganizationservice.security.CurrentUser;
 import com.mycompany.partnerorganizationservice.service.AuditLogService;
-import com.mycompany.partnerorganizationservice.specification.AuditLogSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
+import com.mycompany.partnerorganizationservice.dto.PagedResult;
+import com.mycompany.partnerorganizationservice.mapper.ListResultBuilder;
 
 @Service
 @RequiredArgsConstructor
@@ -48,13 +48,16 @@ public class AuditLogServiceImpl implements AuditLogService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<AuditLogDTO> findAll(String accountId, AuditLogFilter filter, PageQuery pageQuery) {
-        return PageResponse.of(
-                auditLogRepository.findAll(AuditLogSpecification.build(accountId, filter),
-                        pageQuery.toPageable(SORT_FIELDS, "performedAt")),
-                log -> new AuditLogDTO(log.getId(), log.getEntityType(), log.getEntityId(), log.getAction(),
-                        log.getOldValues(), log.getNewValues(), log.getPerformedById(), log.getPerformedBy(),
-                        log.getPerformedAt()));
+    @SuppressWarnings("unchecked")
+    public <T> T findAll(String accountId, AuditLogFilter filter) {
+        if (filter.pagedResult()) {
+            return (T) PagedResult.of(auditLogRepository.search(accountId, filter,
+                    filter.toPageable(SORT_FIELDS, "performedAt")),
+                    AuditLogMapper.entityToDto());
+        }
+        return (T) ListResultBuilder.build(auditLogRepository.search(accountId, filter,
+                filter.toSort(SORT_FIELDS, "performedAt")),
+                AuditLogMapper.entityToDto());
     }
 
     private String toJson(Object value) {

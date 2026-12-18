@@ -1,8 +1,9 @@
 package com.mycompany.partnerorganizationservice.serviceImpl;
 
+import com.mycompany.partnerorganizationservice.dto.AssignmentDTO;
+import com.mycompany.partnerorganizationservice.dto.PagedResult;
 import com.mycompany.partnerorganizationservice.dto.AssignmentRequest;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AssignmentFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
+import com.mycompany.partnerorganizationservice.filter.AssignmentFilter;
 import com.mycompany.partnerorganizationservice.entity.PartnerProjectEntity;
 import com.mycompany.partnerorganizationservice.enums.AssignmentStatus;
 import com.mycompany.partnerorganizationservice.enums.AuditAction;
@@ -22,7 +23,6 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -127,17 +127,17 @@ class PartnerProjectServiceImplTest {
     void projectsOfAPartnerAreOnlyItsActiveAssignments() {
         when(partnerService.getPartnerInAccount("ACC-1", 1L)).thenReturn(partner(1L, PartnerStatus.ACTIVE));
         Page<PartnerProjectEntity> page = new PageImpl<>(List.of(assignment()));
-        when(assignments.findAll(any(Specification.class), any(Pageable.class))).thenReturn(page);
+        when(assignments.search(eq("ACC-1"), any(AssignmentFilter.class), any(Pageable.class))).thenReturn(page);
         AssignmentFilter filter = new AssignmentFilter();
         filter.setPartnerId(777L);                       // a value sent by the client is ignored
         filter.setStatus(AssignmentStatus.REMOVED);
 
-        var result = service.findProjectsOfPartner("ACC-1", 1L, filter, new PageQuery());
+        PagedResult<AssignmentDTO> result = service.findProjectsOfPartner("ACC-1", 1L, filter);
 
         assertThat(filter.getPartnerId()).isEqualTo(1L);
         assertThat(filter.getStatus()).isEqualTo(AssignmentStatus.ACTIVE);
-        assertThat(result.content()).hasSize(1);
-        assertThat(result.content().get(0).getProjectName()).isEqualTo("Project 2");
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).getProjectName()).isEqualTo("Project 2");
     }
 
     private void givenPartnerAndProject(PartnerStatus partnerStatus, ProjectStatus projectStatus) {

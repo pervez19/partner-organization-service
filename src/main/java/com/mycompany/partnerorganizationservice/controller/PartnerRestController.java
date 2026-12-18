@@ -1,10 +1,8 @@
 package com.mycompany.partnerorganizationservice.controller;
 
 import com.mycompany.partnerorganizationservice.dto.AssignmentDTO;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.AssignmentFilter;
-import com.mycompany.partnerorganizationservice.dto.ListFilters.PartnerFilter;
-import com.mycompany.partnerorganizationservice.dto.PageQuery;
-import com.mycompany.partnerorganizationservice.dto.PageResponse;
+import com.mycompany.partnerorganizationservice.filter.AssignmentFilter;
+import com.mycompany.partnerorganizationservice.filter.PartnerFilter;
 import com.mycompany.partnerorganizationservice.dto.PartnerDTO;
 import com.mycompany.partnerorganizationservice.dto.PartnerRequest;
 import com.mycompany.partnerorganizationservice.dto.Response;
@@ -62,8 +60,8 @@ public class PartnerRestController {
 
     @PreAuthorize("hasAnyAuthority(" + AuthorizationConstants.READ_PARTNERS + ")")
     @GetMapping("/account/{accountId}")
-    public Response<PageResponse<PartnerDTO>> findAll(@PathVariable String accountId, PartnerFilter filter, PageQuery pageQuery) {
-        return Response.success("Partners loaded", partnerService.findAll(accountId, filter, pageQuery));
+    public Response<Object> findAll(@PathVariable String accountId, PartnerFilter filter) {
+        return Response.success("Partners loaded", partnerService.findAll(accountId, filter));
     }
 
     @PreAuthorize("hasAnyAuthority(" + AuthorizationConstants.READ_PARTNERS + ")")
@@ -83,9 +81,9 @@ public class PartnerRestController {
     /** The projects this partner actively works on. */
     @PreAuthorize("hasAnyAuthority(" + AuthorizationConstants.READ_PARTNER_PROJECTS + ")")
     @GetMapping("/account/{accountId}/{partnerId}/projects")
-    public Response<PageResponse<AssignmentDTO>> projectsOfPartner(@PathVariable String accountId, @PathVariable Long partnerId,
-                                                                   AssignmentFilter filter, PageQuery pageQuery) {
+    public Response<Object> projectsOfPartner(@PathVariable String accountId, @PathVariable Long partnerId,
+                                                                   AssignmentFilter filter) {
         return Response.success("Projects of partner loaded",
-                partnerProjectService.findProjectsOfPartner(accountId, partnerId, filter, pageQuery));
+                partnerProjectService.findProjectsOfPartner(accountId, partnerId, filter));
     }
 }

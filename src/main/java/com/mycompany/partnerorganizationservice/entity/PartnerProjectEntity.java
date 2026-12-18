@@ -24,7 +24,7 @@ import java.time.LocalDate;
 @Setter
 @Entity
 @Table(name = "partner_projects")
-public class PartnerProjectEntity extends AuditModel {
+public class PartnerProjectEntity extends AuditModel<String> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "partner_projects_seq")

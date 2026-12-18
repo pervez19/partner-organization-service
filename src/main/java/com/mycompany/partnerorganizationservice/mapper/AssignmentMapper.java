@@ -2,26 +2,27 @@ package com.mycompany.partnerorganizationservice.mapper;
 
 import com.mycompany.partnerorganizationservice.dto.AssignmentDTO;
 import com.mycompany.partnerorganizationservice.entity.PartnerProjectEntity;
+import lombok.experimental.UtilityClass;
 
-public final class AssignmentMapper {
+@UtilityClass
+public class AssignmentMapper {
 
     /** Reads partner and project too: callers must have loaded them (the repository list methods do). */
-    public static AssignmentDTO toDto(PartnerProjectEntity entity) {
-        AssignmentDTO dto = new AssignmentDTO();
-        dto.setId(entity.getId());
-        dto.setPartnerId(entity.getPartner().getId());
-        dto.setPartnerName(entity.getPartner().getOrganizationName());
-        dto.setPartnerCode(entity.getPartner().getOrganizationCode());
-        dto.setProjectId(entity.getProject().getId());
-        dto.setProjectName(entity.getProject().getProjectName());
-        dto.setProjectCode(entity.getProject().getProjectCode());
-        dto.setRelationshipType(entity.getRelationshipType());
-        dto.setAssignedDate(entity.getAssignedDate());
-        dto.setRemarks(entity.getRemarks());
-        dto.setStatus(entity.getStatus());
-        dto.setCreatedBy(entity.getCreatedBy());
-        dto.setCreatedAt(entity.getCreatedAt());
-        dto.setUpdatedAt(entity.getUpdatedAt());
-        return dto;
+    public EntityDtoMapper<PartnerProjectEntity, AssignmentDTO> entityToDto() {
+        return entity -> new AssignmentDTO()
+                .setId(entity.getId())
+                .setPartnerId(entity.getPartner().getId())
+                .setPartnerName(entity.getPartner().getOrganizationName())
+                .setPartnerCode(entity.getPartner().getOrganizationCode())
+                .setProjectId(entity.getProject().getId())
+                .setProjectName(entity.getProject().getProjectName())
+                .setProjectCode(entity.getProject().getProjectCode())
+                .setRelationshipType(entity.getRelationshipType())
+                .setAssignedDate(entity.getAssignedDate())
+                .setRemarks(entity.getRemarks())
+                .setStatus(entity.getStatus())
+                .setCreatedBy(entity.getCreatedBy())
+                .setCreatedAt(entity.getCreatedAt())
+                .setUpdatedAt(entity.getUpdatedAt());
     }
 }
